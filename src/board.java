@@ -18,6 +18,7 @@ public class board extends JPanel implements ActionListener {
     boolean run;// 0右 1左 2上 3下
     String gameend;
     int score;
+    long time;
 
     Timer dingShiQi;
     Random suiJi;
@@ -59,6 +60,7 @@ public class board extends JPanel implements ActionListener {
         run = true;
         gameend = "";
         score = 0;
+        time = System.currentTimeMillis();
 
         // 随机放食物
         while (true) {
@@ -173,6 +175,7 @@ public class board extends JPanel implements ActionListener {
         //显示得分
         g.setColor(Color.WHITE);
         g.setFont(new Font("宋体", Font.PLAIN, 20));
-        g.drawString("得分:" + score, wide / 5, gao / 15);
+        long guoLe = (System.currentTimeMillis() - time)/1000;
+        g.drawString("得分:" + score + "  时间:" + guoLe + "秒", wide / 5, gao / 15);
     }
 }
