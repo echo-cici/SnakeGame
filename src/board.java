@@ -9,25 +9,34 @@ public class board extends JPanel implements ActionListener {
     int ge = 15;        // 格子大小
     int hang = 20;      // 20行
     int lie = 30;       // 30列
-    int kuan = lie * ge;
+    int wide = lie * ge;
     int gao= hang * ge;
 
     ArrayList<int[]> snake;
     int[] food;
-    int fangXiang;      // 0右 1左 2上 3下
+    int fangXiang;
+    boolean run;// 0右 1左 2上 3下
+    String gameend;
 
     Timer dingShiQi;
     Random suiJi;
 
     public board() {
-        setPreferredSize(new Dimension(kuan, gao));
+        setPreferredSize(new Dimension(wide, gao));
         setBackground(Color.BLACK);
         setFocusable(true);
 
         suiJi = new Random();
+        gameend = "";
 
         addKeyListener(new KeyAdapter() {
             public void keyPressed(KeyEvent e) {
+                if(!run){
+                    if (e.getKeyCode() == KeyEvent.VK_SPACE) {
+                        start();
+                    }
+                    return;
+                }
                 int k = e.getKeyCode();
                 if (k == KeyEvent.VK_RIGHT && fangXiang != 1) fangXiang = 0;
                 if (k == KeyEvent.VK_LEFT && fangXiang != 0) fangXiang = 1;
@@ -46,6 +55,8 @@ public class board extends JPanel implements ActionListener {
         snake.add(new int[]{8, 16});   // 尾
 
         fangXiang = 0;
+        run = true;
+        gameend = "";
 
         // 随机放食物
         while (true) {
@@ -64,11 +75,14 @@ public class board extends JPanel implements ActionListener {
             }
         }
 
+        if(dingShiQi !=null) dingShiQi.stop();
         dingShiQi = new Timer(200, this);
         dingShiQi.start();
     }
 
     public void actionPerformed(ActionEvent e) {
+        if (!run) return;
+
         // 移动
         int[] tou = snake.get(0);
         int xinX = tou[0];
@@ -105,15 +119,21 @@ public class board extends JPanel implements ActionListener {
 
         // 检查撞墙
         tou = snake.get(0);
-        if (tou[0] < 0 || tou[0] >= lie || tou[1] < 0 || tou[1] >= hang) {
-            System.exit(0);  // 直接退出
+        if (tou[0] < 0 || tou[0] >= lie || tou[1] < 0 || tou[1] >= hang)
+        {
+            run = false;
+            dingShiQi.stop();
+            gameend = "游戏结束! 撞墙了！ 按空格键重新开始";
+
         }
 
         // 检查撞自己
         for (int i = 1; i < snake.size(); i++) {
             int[] p = snake.get(i);
             if (tou[0] == p[0] && tou[1] == p[1]) {
-                System.exit(0);
+                run = false;
+                dingShiQi.stop();
+                gameend ="游戏结束！ 撞到自己了！ 按空格键重新开始";
             }
         }
 
@@ -133,6 +153,19 @@ public class board extends JPanel implements ActionListener {
         if (food!= null) {
             g.setColor(Color.GRAY);
             g.fillRect(food[0] * ge, food[1] * ge, ge-1, ge-1);
+        }
+        // 显示游戏结束信息
+        if (!run && !gameend.isEmpty()) {
+            g.setColor(Color.RED);
+            g.setFont(new Font("宋体", Font.BOLD, 16));
+
+            // 计算文字位置（居中显示）
+            FontMetrics fm = g.getFontMetrics();
+            int msgWidth = fm.stringWidth(gameend);
+            int x = (wide - msgWidth) / 2;
+            int y = gao / 2;
+
+            g.drawString(gameend, x, y);
         }
     }
 }
